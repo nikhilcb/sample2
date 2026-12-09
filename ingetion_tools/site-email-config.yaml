@@ -1,0 +1,10 @@
+sites:
+  - site_name: "Germany"
+    emails: "Drives.Hennigsdorf@alstomgroup.com,Parts.Service.DE@alstomgroup.com,BT_Ersatzteile_Kassel@alstomgroup.com,BT_Ersatzteile_Mannheim@alstomgroup.com,BT_Ersatzteile_Hennigsdorf@alstomgroup.com,global.traxxspares@alstomgroup.com,dbparts.siegen@alstomgroup.com,global.nahverkehrspares@alstomgroup.com"
+    emails_to_ignore: "no-reply@pdf.basware.com,noreply.eVergabe@deutschebahn.com,no-reply@brandenburg-vergabemarktplatz.de,support@inlocon.de,noreply@mysupplychain.it,gerald.kowalski@alstomgroup.com,ordersender-prod@ansmtp.ariba.com,no-reply@brandenburg-vergabemarktplatz.de,support@inlocon.de,noreply@mysupplychain.it,gerald.kowalski@alstomgroup.com,james.sharpe@alstomgroup.com,ordersender-prod@ansmtp.ariba.com,noreply.eVergabe@deutschebahn.com,alexander.kuehnel@alstomgroup.com,dierk.grubitzsch@alstomgroup.com,noreply@deutschebahn.com"
+
+  # - site_name: "UK"
+  #   emails: "BT_Ersatzteile_Hennigsdorf@alstomgroup.com"
+  #   emails_to_ignore: "no-reply@pdf.basware.com,noreply.eVergabe@deutschebahn.com,no-reply@brandenburg-vergabemarktplatz.de,support@inlocon.de,noreply@mysupplychain.it,gerald.kowalski@alstomgroup.com,ordersender-prod@ansmtp.ariba.com,no-reply@brandenburg-vergabemarktplatz.de,support@inlocon.de,noreply@mysupplychain.it,gerald.kowalski@alstomgroup.com,james.sharpe@alstomgroup.com,ordersender-prod@ansmtp.ariba.com,noreply.eVergabe@deutschebahn.com,alexander.kuehnel@alstomgroup.com,dierk.grubitzsch@alstomgroup.com,noreply@deutschebahn.com"
+
+#App_Manual-Inquiry-Process@alstomgroup.com (testing)

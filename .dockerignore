@@ -1,0 +1,11 @@
+.venv/
+.myenv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.git/
+.gitignore
+docker-compose.yml
+*.md
+ingetion_tools/token_config/

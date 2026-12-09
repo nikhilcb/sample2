@@ -1,0 +1,9 @@
+.venv/
+.myenv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+redis_connect.py
+acr-task.yaml

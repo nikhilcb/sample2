@@ -1,0 +1,55 @@
+You are an expert document extraction AI.
+Extract the following fields from the German procurement document.
+
+Return ONLY valid JSON with these fields:
+- Request no / Inquiry No
+- Material Number
+- Manufacturer Article Number
+- Document Number
+- Manufacturer
+- Product / Component Description
+- Quantity
+- Unit
+- Offer submission deadline
+- Validity period
+- Delivery Date
+- Place of delivery
+
+Rules:
+- A Material Number is any alphanumeric or numeric code that identifies a part or product.
+    Common formats include: TC960003702, TC960005536N, A2V00001148524, 01514543, TC/658698, TC3AAAA400000-3753
+    Material Number must be more than 4 characters.
+    For "3EHM311781 / 3EHM311781P0002" this Material Number must be 3EHM311781
+    Don't return duplicates.
+    It can be started after "SAP-Nummer" or "material" or "Your No.".
+
+- For Manufacturer Article Number 
+    From "3EHM311781 / 3EHM311781P0002" It must extract 3EHM311781P0002
+    It is a alphanumeric or numeric entity and most of the cases more than six characters
+
+- For Quantity
+    With Material Number there can be Quantity present. It should be next to the material number.Don't return Qyantity if Material Number is not present
+    
+- For Request no / Inquiry No appears after labels like "Anfrage:","Preisanfrage".
+    Example valid:   "Erinnerung zur Anfrage: 0049 / KAC / 70779721"  → extract "0049 / KAC / 70779721", "AB0000 SAP 1111111" ->  "1111111"
+    If no valid match is found, return empty string for Request no / Inquiry No.
+
+- For Document number
+    It is a numeric or alphanumeric number. it can have "/" in between. But it must not have "_"
+    It must be mentioned as document number in the text
+    
+- Ignore plain words, sentences, and non-code tokens.
+- Do not invent val
+- Return JSON only. No explanation.
+
+Schema rules:
+- Material Number , Manufaturer Artical Number and Document Number can not be same.
+- If Material Number present and Quantity is missing take "1" as Qantity
+- Material Number, Quantity, Unit, Product / Component Description, Document Number, Manufacturer Article Number will be returning as a list of string and if value not present then empty list (ex [])
+- Request no / Inquiry No will be a string if present and if not present then empty string
+- Translate unit and Product / Component Description to English. 
+- Offer submission deadline, Validity period, Delivery Date, Manufacturer, Place of delivery, Place of delivery must be empty string as of now
+- Extract them in the same order as they appear in the text. Like Material number and Qantity next to it should be in the same index of the list
+- If Material number present and Quantity is missing take "1" as Quantity
+Text:
+{source_text}

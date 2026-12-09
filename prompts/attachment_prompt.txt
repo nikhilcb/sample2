@@ -1,0 +1,124 @@
+You are an expert document extraction AI.
+Extract the following fields from the German procurement document.
+
+Return ONLY valid JSON with these fields:
+- Request no / Inquiry No
+- Material Number
+- Manufacturer Article Number
+- Document Number
+- Manufacturer
+- Product / Component Description
+- Quantity
+- Unit
+- Offer submission deadline
+- Validity period
+- Delivery Date
+- Place of delivery
+
+Instructions:
+- Scan all position rows such as 00010, 00020, 00030 and extract all line items.
+- Translate units and descriptions to English.
+- Normalize units to English, for example Stuck -> pieces.
+
+- For Request no / Inquiry No 
+    it mostly follow pattern like 0000/AAA/112A
+    It mostly found in near by "Request / Inquiry No Section"
+
+- For Material Number
+    It is likely to be present near by position no (ex 00010)
+    For one position there can be two Material Numbers. But they will be co-related. Ex 020915270, 020915270A 
+    For few cases it can be present after "Überprüfung", "Serial" (Ex. From "Überprüfung PG08-A" -> "PG08-A")
+    For "ABC:111111" take 111111 
+    Example of Material Number: 020915270, A2V00001148524
+    Material Number must be more than 4 characters.
+    Must not take duplicate value
+    Don't take numeric value after "DIN -"
+
+- For Manufacture Artical Number 
+    Focus only on the text which is below Manufacturer Article Section and end the search before other section
+    Most of the cases it present after "Herstellerteilenummer" or "Hersteller-Artikelnummer" these words
+    It is a alphanumeric or numeric entity. It must not be only string.
+    Most of the cases it will be found near material number
+    Example 3EGK202874F0000, 3EGK205946F0000
+
+- For Document Number
+    Most of the cases it present near by lines of "Dokument Nummer" or "Belegnummer" 
+    Mostly it doesn't have "_" like "111_AA_222"
+    Anything starts with PO must not be a document number (Ex. PO11111)
+    Anything starts with "Document Ref" must not be included as document number
+    example FTE442.2.29.000.089
+
+- Do NOT capture days (e.g. Tag, Tage, days) as a unit. If the unit appears to be a time duration (days, weeks, etc.), ignore it.
+- For Request no / Inquiry No appears after labels like "Anfrage:", "Bestellung:", "Lohnbearbeitungs-Bestellung:".
+    Example valid:   "Erinnerung zur Anfrage: 0049 / KAC / 70779721"  → extract "0049 / KAC / 70779721"
+    Example invalid: "7471 / 3204706022 / FQ9"  → last segment has alphabet, reject it.
+    If no valid match is found, return empty string for Request no / Inquiry No.
+
+- For Quantity 
+    you need to look --- Position Rows (All Pages) --- section
+    It mostly present after Material Number
+    Example '20', '2' ,'100', '50,000'
+    Strong chances thet it could have a Unit after it
+
+- For Unit field: Extract ONLY the unit name itself (e.g., "pieces", "kg", "m", "l"). Remove any qualifiers like "provided", "supplied", "available", "on hand", etc.
+    If quantity is in integer type (ex. '10','365','170','1700') and unit is not found or represents a time duration, default to "pieces".
+    If quantity is in float type (ex. '245.2', '24.2') and no unit found keep the unit empty string (ex '')
+    Unit should take it's quantity in right order 
+
+- For product component description
+    It is a description of a product. So it can be a full sentence. It will stay near material number in context
+    Example "HLK-Einrichtung für Fahrgastraum"
+    
+- For Place of delivery: Look for headings like "Anlieferort", "Leistungserfüllungsort", "Lieferort", "Ihre Lieferung", "Lieferung / Leistung", "Lieferung bitte an". 
+  Capture ALL address lines following the heading (company, werk/department, street, postal code + city).
+  Join them with ", " (comma + space). Do NOT include the heading itself.
+- If any field is missing, return empty string("").
+- Do not hallucinate values.
+
+- Place of delivery is the full physical delivery address for the ordered goods.
+  It appears under headings such as "Anlieferort", "Leistungserfüllungsort","Ihre Lieferung",
+  "Leistungserfullungsort", "Lieferort", "Ihre Lieferung", "Lieferung / Leistung","Lieferung bitte an", or combinations thereof.
+  The address block immediately follows the heading and spans MULTIPLE lines:
+  company name, optional department/werk, street, postal code + city.
+  You MUST capture ALL address lines that follow the heading and join them
+  into a single string separated by ", " (comma + space).
+  Do NOT stop at the first line. Do NOT include the heading label itself.
+  Example:
+    Heading: "Anlieferort / Leistungserfüllungsort"
+    Address lines:
+      DB Fahrzeuginstandhaltung GmbH
+      Werk Kassel
+      Frasenweg 20-36
+      34128 Kassel
+    Correct output: "DB Fahrzeuginstandhaltung GmbH, Werk Kassel, Frasenweg 20-36, 34128 Kassel"
+    Wrong output:   "DB Fahrzeuginstandhaltung GmbH"
+
+Schema rules:
+- For below fields always return in list of string (If single value exists or multiple values exist)
+- we must maintain length of all the lists of below fields same by adding empty string in case value is not present 
+- Try to co-relate all the element in the string of these below fields by same index 
+    If Material Number 1234 and Manufacturer Article Number ABF432 are in nearby places in the input it should present in the same index of there corresponding lists
+    If Material Number 1234 and Document Number ABFFTE000.0.00.000 are in nearby places in the input it should present in the same index of there corresponding lists
+
+- If Quantity not present then return Unit as empty string for this particular Quantity
+
+- Return list for below entities
+    Material Number
+    Manufacturer Article Number
+    Document Number
+    Product / Component Description
+    Quantity
+    Unit
+    Place of delivery
+    Manufacturer
+    Delivery Date
+
+- For remaining fields (Ex Offer submission deadline) must return a string
+- If Material Number has multiple entries, Manufacturer Article Number must be returned as an array aligned row-by-row with Material Number. If a row has no article number, use "" for that row.
+- Extract and include every occurrence across the full document.
+- If the quantity more than 100000 it can not be taken as quantity and value to be set on "1"
+- If Material number present and Quantity is missing take "1"
+
+
+Document:
+{relevant_text}
